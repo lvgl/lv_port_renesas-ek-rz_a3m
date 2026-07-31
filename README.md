@@ -79,39 +79,25 @@ The Renesas EK-RZ/A3M can be purchased from https://www.renesas.com/en/products/
 - Connect a USB C cable to DEBUG1 (J10) and your PC.
 
 ### Software setup
-- [Install e2 studio for your OS](https://www.renesas.com/en/software-tool/e2studio-information-rz-family).
-  - When prompted, choose "Custom Install".
-  - Ensure "RZ" is included in your selection of "Device Families" to install.
-  - Ensure "Renesas FSP Smart Configurator Core" and "Renesas FSP Smart Configurator ARM"
-    are included in your selection of "Customize Features".
-  - Ensure "GCC ToolChains & Utilities" is selected and "GCC ARM A-Profile (AArch64 bare-metal) 13.2 rel1"
-    under that tab is also selected in "Additional Software".
-- Install FSP Packs. Please install FSP v3.6.0 for this project.
-  It's okay if you have multiple versions installed.
-  - On Windows, simply download RZA_FSP_Packs_v3.6.0.exe
-    [from here](https://github.com/renesas/rza-fsp/releases/tag/v3.6.0) under "Assets".
-    Run the installer and follow the prompts.
-  - On Linux, download RZA_FSP_Packs_v3.6.0.zip
-    [from here](https://github.com/renesas/rza-fsp/releases/tag/v3.6.0) under "Assets".
-    Locate the e2 studio install location. If it is `~/.local/share/renesas/e2_studio`, unzip the file
-    with the following commands:
-    ```shell
-    cd ~/.local/share/renesas/e2_studio
-    unzip ~/Downloads/RZA_FSP_Packs_v3.6.0.zip
+
+- [Install RZ FSP for your OS](https://github.com/renesas/rz-fsp/releases#release-v4.2.0).
+  - On **Windows**, download `setup_rzfsp_v4_2_0_e2s_v2026-07.exe`
+  - On **Linux**, download `setup_rzfsp_v4_2_0_e2s_v2026-07.run`, make it executable and execute it with:
+    ```bash
+    chmod +x setup_rzfsp_v4_2_0_e2s_v2026-07.run
+    ./setup_rzfsp_v4_2_0_e2s_v2026-07.run
     ```
-    The directory structure in the ZIP overlaps with the
-    e2_studio install loction. This is expected. The `unzip` process will
-    update the directory structure with the new FSP files from the ZIP and preserve any existing FSP packs.
-    [Refer to "2.2.3 Installation of FSP Packs using Package Zip file" in this guide](https://www.renesas.com/en/document/apn/rza-getting-started-flexible-software-package)
-    for more details.
+  - When prompted, choose "Custom Install".
+  - Ensure "Renesas FSP for RZ v4.2.0", "GNU ARM Embedded 13.3-Rel1" and "GCC ARM A-Profile (AArch64 bare-metal) 13.2-Rel1" are enabled
 
 ### Run the project
 - Clone the repository
   ```shell
-  git clone --recurse-submodules https://github.com/lvgl/lv_port_renesas-ek-rz_a3m.git
+  git clone https://github.com/lvgl/lv_port_renesas-ek-rz_a3m.git
   ```
 - Open e2 studio and go to **File > Open Projects from File System...**. Click "Directory"
   and navigate to the cloned project and then click "Finish".
+- Click the `configuration.xml` file and press "Generate Project Content".
 - Click the hammer to build the project. If it is greyed-out, first single-click the project
   "lv_ek_rza3m" in the left sidebar and the hammer should become clickable.
 - To upload and run the project, click the bug (debug) icon. The debugger will break (stop execution)
@@ -121,6 +107,12 @@ The Renesas EK-RZ/A3M can be purchased from https://www.renesas.com/en/products/
 - In the previous section, the project was run using the debugger.
   Simply continue using the interactive debugger in e2 studio to debug your program.
   Set breakpoints, continue, step, etc. as with any other Eclipse-based IDE.
+
+## LVGL Pro
+
+RZ FSP 4.2.0 uses LVGL v9.5.0 which you can build your UI for using [LVGL Pro](https://lvgl.io/pro).
+
+Check out the official [LVGL Pro e2 Studio integration documentation](https://lvgl.io/docs/pro/integration/renesas).
 
 ## Notes
 

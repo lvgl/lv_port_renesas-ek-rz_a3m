@@ -21,7 +21,7 @@
 #ifndef DEVICE_ILI9881_ILI9881_H_
 #define DEVICE_ILI9881_ILI9881_H_
 
-#include <r_mipi_dsi_b.h>
+#include "r_mipi_dsi_b.h"
 #include "bsp_api.h"
 
 #define COMMAND_SEND_DATA(_op, _data0, _data1)  \
@@ -42,7 +42,7 @@ typedef struct command_type
                          * */
     uint8_t data0;
     uint8_t data1;
-}command_type_t;
+} command_type_t;
 
 extern command_type_t command_flow_ili9881[];
 

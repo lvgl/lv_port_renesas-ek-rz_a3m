@@ -18,7 +18,7 @@
  *********************************************************************************************************************/
 
 /******************************************************************************
- Includes   <System Includes> , "Project Includes"
+ * Includes   <System Includes> , "Project Includes"
  ******************************************************************************/
 
 #include <string.h>
@@ -30,40 +30,41 @@
 
 /*  #include "r_os_abstraction_api.h"  */
 #if (BSP_CFG_RTOS == 2)
-#include "event_groups.h"
+ #include "event_groups.h"
 #endif
 
 /******************************************************************************
- Macro Definitions
+ * Macro Definitions
  ******************************************************************************/
-/******************************************************************************
- Private global variables and functions
- ******************************************************************************/
-int stdio_open(void);
-void stdio_close(void);
-int stdio_read(uint8_t *pbyBuffer, uint32_t uiCount);
-int stdio_write(const uint8_t * pbyBuffer, uint32_t uiCount);
 
 /******************************************************************************
- Imported global variables and functions (from other files)
+ * Private global variables and functions
+ ******************************************************************************/
+int  stdio_open(void);
+void stdio_close(void);
+int  stdio_read(uint8_t * pbyBuffer, uint32_t uiCount);
+int  stdio_write(const uint8_t * pbyBuffer, uint32_t uiCount);
+
+/******************************************************************************
+ * Imported global variables and functions (from other files)
  ******************************************************************************/
 static uint32_t stdio_initialized = 0;
 #if (BSP_CFG_RTOS == 2)
-static EventGroupHandle_t  printf_event;
+static EventGroupHandle_t printf_event;
 #else
 static volatile int wait_tx = 0;
 #endif
 static volatile uint32_t scan_write = 0;
-static uint32_t scan_read = 0;
-static uint8_t scan_buffer[1024];
+static uint32_t          scan_read  = 0;
+static uint8_t           scan_buffer[1024];
 
 /**********************************************************************************************************************
- Private global variables and functions
+ * Private global variables and functions
  **********************************************************************************************************************/
+
 /* Dummy driver configuration */
 
-
-int stdio_open(void)
+int stdio_open (void)
 {
     int ret = 0;
     if (stdio_initialized == 0)
@@ -72,73 +73,78 @@ int stdio_open(void)
         printf_event = xEventGroupCreate();
 #endif
         scan_write = 0;
-        scan_read = 0;
-        memset(scan_buffer,0,sizeof(scan_buffer));
+        scan_read  = 0;
+        memset(scan_buffer, 0, sizeof(scan_buffer));
         stdio_initialized = 1;
     }
+
     ret = g_uart0.p_api->open(g_uart0.p_ctrl, g_uart0.p_cfg);
     g_uart0.p_api->read(g_uart0.p_ctrl, &scan_buffer[scan_write], 0);
 
     return ret;
 }
 
-void stdio_close(void)
+void stdio_close (void)
 {
     g_uart0.p_api->close(g_uart0.p_ctrl);
 }
 
-int stdio_read(uint8_t *pbyBuffer, uint32_t uiCount)
+int stdio_read (uint8_t * pbyBuffer, uint32_t uiCount)
 {
-#if 1 /* if you use only getchar for standard input, change 1 -> 0 */
+#if 1                                  /* if you use only getchar for standard input, change 1 -> 0 */
     uint32_t ret = 0;
     uint8_t  current_data;
     if (stdio_initialized == 0)
     {
-    	stdio_open();
+        stdio_open();
     }
-    
-    while(ret < uiCount)
+
+    while (ret < uiCount)
     {
-        while(scan_write == scan_read)
+        while (scan_write == scan_read)
         {
-#if (BSP_CFG_RTOS == 2)
+ #if (BSP_CFG_RTOS == 2)
             vTaskDelay(1);
-#else
-#endif
+ #else
+ #endif
         }
+
         current_data = scan_buffer[scan_read];
-        *pbyBuffer = current_data;
+        *pbyBuffer   = current_data;
         scan_read++;
         pbyBuffer++;
         ret++;
-        if( scan_read >= sizeof(scan_buffer) )
+        if (scan_read >= sizeof(scan_buffer))
         {
             scan_read = 0;
         }
-        if( current_data == '\n' )
+
+        if (current_data == '\n')
         {
             break;
         }
     }
-    return (int)ret;
+
+    return (int) ret;
 #else
     int ret = 0;
 
     if (stdio_initialized == 0)
     {
-    	stdio_open();
-    }
-    while(scan_write == scan_read)
-    {
-#if (BSP_CFG_RTOS == 2)
-        vTaskDelay(1);
-#else
-#endif
+        stdio_open();
     }
 
-    if( scan_write < scan_read )
+    while (scan_write == scan_read)
     {
-        if( scan_read + uiCount < sizeof(scan_buffer) )
+ #if (BSP_CFG_RTOS == 2)
+        vTaskDelay(1);
+ #else
+ #endif
+    }
+
+    if (scan_write < scan_read)
+    {
+        if (scan_read + uiCount < sizeof(scan_buffer))
         {
             ret = uiCount;
         }
@@ -149,7 +155,7 @@ int stdio_read(uint8_t *pbyBuffer, uint32_t uiCount)
     }
     else
     {
-        if( scan_read + uiCount < scan_write )
+        if (scan_read + uiCount < scan_write)
         {
             ret = uiCount;
         }
@@ -158,35 +164,40 @@ int stdio_read(uint8_t *pbyBuffer, uint32_t uiCount)
             ret = scan_write - scan_read;
         }
     }
-    memcpy(pbyBuffer,&scan_buffer[scan_read],ret);
+
+    memcpy(pbyBuffer, &scan_buffer[scan_read], ret);
     scan_read += ret;
-    if( scan_read > sizeof(scan_buffer) )
+    if (scan_read > sizeof(scan_buffer))
     {
         scan_read = 0;
     }
-
     return ret;
 #endif
 }
 
-int stdio_write(const uint8_t * pbyBuffer, uint32_t uiCount)
+int stdio_write (const uint8_t * pbyBuffer, uint32_t uiCount)
 {
     int ret;
 
     if (stdio_initialized == 0)
     {
-    	stdio_open();
+        stdio_open();
     }
+
 #if (BSP_CFG_RTOS == 2)
 #else
     wait_tx = 0;
 #endif
     ret = g_uart0.p_api->write(g_uart0.p_ctrl, pbyBuffer, uiCount);
 #if (BSP_CFG_RTOS == 2)
-    xEventGroupWaitBits(printf_event,1,pdTRUE,pdTRUE,portMAX_DELAY);
+    xEventGroupWaitBits(printf_event, 1, pdTRUE, pdTRUE, portMAX_DELAY);
 #else
-    while(wait_tx == 0);
+    while (wait_tx == 0)
+    {
+        ;
+    }
 #endif
+
     return ret;
 }
 
@@ -194,11 +205,12 @@ void uart0_cb_stdio (uart_callback_args_t * p_args)
 {
     if (stdio_initialized == 0)
     {
-    	stdio_open();
+        stdio_open();
     }
-    if(p_args!=NULL)
+
+    if (p_args != NULL)
     {
-        if(p_args->event & UART_EVENT_TX_COMPLETE)
+        if (p_args->event & UART_EVENT_TX_COMPLETE)
         {
 #if (BSP_CFG_RTOS == 2)
             BaseType_t xHigherPriorityTaskWoken, xResult;
@@ -207,33 +219,33 @@ void uart0_cb_stdio (uart_callback_args_t * p_args)
             xHigherPriorityTaskWoken = pdFALSE;
 
             /* Set bit 0 and bit 4 in xEventGroup. */
-            xResult = xEventGroupSetBitsFromISR(
-                                  printf_event,   /* The event group being updated. */
-                                  1, /* The bits being set. */
-                                  &xHigherPriorityTaskWoken );
+            xResult = xEventGroupSetBitsFromISR(printf_event, /* The event group being updated. */
+                                                1,            /* The bits being set. */
+                                                &xHigherPriorityTaskWoken);
 
             /* Was the message posted successfully? */
-            if( xResult != pdFAIL )
+            if (xResult != pdFAIL)
             {
                 /* If xHigherPriorityTaskWoken is now set to pdTRUE then a context
-                switch should be requested.  The macro used is port specific and will
-                be either portYIELD_FROM_ISR() or portEND_SWITCHING_ISR() - refer to
-                the documentation page for the port being used. */
-                portYIELD_FROM_ISR( xHigherPriorityTaskWoken );
+                 * switch should be requested.  The macro used is port specific and will
+                 * be either portYIELD_FROM_ISR() or portEND_SWITCHING_ISR() - refer to
+                 * the documentation page for the port being used. */
+                portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
             }
 #else
             wait_tx = 1;
 #endif
         }
-        if(p_args->event & UART_EVENT_RX_CHAR)
+
+        if (p_args->event & UART_EVENT_RX_CHAR)
         {
-            scan_buffer[scan_write] = (uint8_t)p_args->data;
+            scan_buffer[scan_write] = (uint8_t) p_args->data;
 
-
-            if(scan_write < sizeof(scan_buffer))
+            if (scan_write < sizeof(scan_buffer))
             {
                 scan_write++;
             }
+
             if (scan_write >= sizeof(scan_buffer))
             {
                 scan_write = 0;
@@ -243,5 +255,5 @@ void uart0_cb_stdio (uart_callback_args_t * p_args)
 }
 
 /***********************************************************************************************************************
- End  Of File
+ * End  Of File
  **********************************************************************************************************************/

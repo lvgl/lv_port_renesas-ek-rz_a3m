@@ -18,21 +18,25 @@
  * POSSIBILITY OF SUCH LOSS, DAMAGES, CLAIMS OR COSTS.
  **********************************************************************************************************************/
 
-#include <device/ili9881/ili9881.h>
-#include <LVGL_thread.h>
+#include "ili9881.h"
+#include "hal_data.h"
 #include "r_mipi_dsi_b.h"
+
+#if (BSP_CFG_RTOS == 0)
+extern volatile uint8_t g_mipi_flag;
+#endif
 
 /*****************************************************************************************************************
  *  @brief      Initialization of
  *  @param[in]  None
  *  @retval     None
  ****************************************************************************************************************/
-void ili9881_init(mipi_dsi_ctrl_t * const p_api_ctrl)
+void ili9881_init (mipi_dsi_ctrl_t * const p_api_ctrl)
 {
     ili9881_cmd_send(p_api_ctrl, command_flow_ili9881);
 }
 
-void ili9881_changepage(mipi_dsi_ctrl_t * const p_api_ctrl, uint8_t page)
+void ili9881_changepage (mipi_dsi_ctrl_t * const p_api_ctrl, uint8_t page)
 {
     uint8_t send_data[4];
 
@@ -43,63 +47,83 @@ void ili9881_changepage(mipi_dsi_ctrl_t * const p_api_ctrl, uint8_t page)
 
     mipi_dsi_cmd_t cmd =
     {
-     .channel = 0,
-     .cmd_id = MIPI_DSI_CMD_ID_DCS_LONG_WRITE,
-     .flags = (mipi_dsi_cmd_flag_t) (MIPI_DSI_CMD_FLAG_LOW_POWER),
-     .tx_len = 4,
-     .p_tx_buffer = send_data,
+        .channel     = 0,
+        .cmd_id      = MIPI_CMD_ID_DCS_LONG_WRITE,
+        .flags       = (mipi_dsi_cmd_flag_t) (MIPI_DSI_CMD_FLAG_LOW_POWER),
+        .tx_len      = 4,
+        .p_tx_buffer = send_data,
     };
 
     R_MIPI_DSI_B_Command(p_api_ctrl, &cmd);
-    xSemaphoreTake( g_mipi_binary_semaphore, portMAX_DELAY );
+#if (BSP_CFG_RTOS == 2)
+    xSemaphoreTake(g_mipi_binary_semaphore, portMAX_DELAY);
+#else
+    g_mipi_flag = 0;
+    while (0 == g_mipi_flag)
+    {
+    }
+#endif
 }
 
-void ili9881_cmd_send(mipi_dsi_ctrl_t * const p_api_ctrl, command_type_t * command_flow)
+void ili9881_cmd_send (mipi_dsi_ctrl_t * const p_api_ctrl, command_type_t * command_flow)
 {
-
     uint32_t i = 0;
 
-    while(command_flow[i].operation != 0xFF)
+    while (command_flow[i].operation != 0xFF)
     {
-        if(command_flow[i].operation == 0)
+        if (command_flow[i].operation == 0)
         {
             ili9881_changepage(p_api_ctrl, command_flow[i].data0);
         }
-        else if(command_flow[i].operation == 1)
+        else if (command_flow[i].operation == 1)
         {
             uint8_t send_data[2];
             send_data[0] = command_flow[i].data0;
             send_data[1] = command_flow[i].data1;
             mipi_dsi_cmd_t cmd =
             {
-             .channel = 0,
-             .cmd_id = MIPI_DSI_CMD_ID_DCS_SHORT_WRITE_0_PARAM,
-             .flags = (mipi_dsi_cmd_flag_t) (MIPI_DSI_CMD_FLAG_LOW_POWER),
-             .tx_len = 2,
-             .p_tx_buffer = send_data,
+                .channel     = 0,
+                .cmd_id      = MIPI_CMD_ID_DCS_SHORT_WRITE_0_PARAM,
+                .flags       = (mipi_dsi_cmd_flag_t) (MIPI_DSI_CMD_FLAG_LOW_POWER),
+                .tx_len      = 2,
+                .p_tx_buffer = send_data,
             };
 
             R_MIPI_DSI_B_Command(p_api_ctrl, &cmd);
-            xSemaphoreTake( g_mipi_binary_semaphore, portMAX_DELAY );
+#if (BSP_CFG_RTOS == 2)
+            xSemaphoreTake(g_mipi_binary_semaphore, portMAX_DELAY);
+#else
+            g_mipi_flag = 0;
+            while (0 == g_mipi_flag)
+            {
+            }
+#endif
         }
-        else if(command_flow[i].operation == 2)
+        else if (command_flow[i].operation == 2)
         {
             uint8_t send_data[2];
             send_data[0] = command_flow[i].data0;
             send_data[1] = command_flow[i].data1;
             mipi_dsi_cmd_t cmd =
             {
-             .channel = 0,
-             .cmd_id = MIPI_DSI_CMD_ID_DCS_SHORT_WRITE_1_PARAM,
-             .flags = (mipi_dsi_cmd_flag_t) (MIPI_DSI_CMD_FLAG_LOW_POWER),
-             .tx_len = 2,
-             .p_tx_buffer = send_data,
+                .channel     = 0,
+                .cmd_id      = MIPI_CMD_ID_DCS_SHORT_WRITE_1_PARAM,
+                .flags       = (mipi_dsi_cmd_flag_t) (MIPI_DSI_CMD_FLAG_LOW_POWER),
+                .tx_len      = 2,
+                .p_tx_buffer = send_data,
             };
 
             R_MIPI_DSI_B_Command(p_api_ctrl, &cmd);
-            xSemaphoreTake( g_mipi_binary_semaphore, portMAX_DELAY );
+#if (BSP_CFG_RTOS == 2)
+            xSemaphoreTake(g_mipi_binary_semaphore, portMAX_DELAY);
+#else
+            g_mipi_flag = 0;
+            while (0 == g_mipi_flag)
+            {
+            }
+#endif
         }
-        else if(command_flow[i].operation == 0x10)
+        else if (command_flow[i].operation == 0x10)
         {
             R_BSP_SoftwareDelay(command_flow[i].data0, BSP_DELAY_UNITS_MILLISECONDS);
         }
@@ -107,6 +131,7 @@ void ili9881_cmd_send(mipi_dsi_ctrl_t * const p_api_ctrl, command_type_t * comma
         {
             /* no operation*/
         }
+
         i++;
     }
 }

@@ -61,3 +61,6 @@ dkms.conf
 /.secure_rzone
 !/ipl/*.elf
 /*.log
+rz
+rz_cfg
+rz_gen

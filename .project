@@ -40,6 +40,6 @@
 		<nature>org.eclipse.cdt.managedbuilder.core.ScannerConfigNature</nature>
 		<nature>com.renesas.cdt.ddsc.contentgen.ddscNature</nature>
 		<nature>com.renesas.cdt.managedbuild.jsoncdb.compilationdatabase.CompileCommandsNature</nature>
-		<nature>com.renesas.cdt.rz.ddsc.contentgen.rzaNature</nature>
+		<nature>com.renesas.cdt.rz.ddsc.contentgen.rzNature</nature>
 	</natures>
 </projectDescription>
