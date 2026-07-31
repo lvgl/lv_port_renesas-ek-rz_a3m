@@ -80,7 +80,7 @@ The Renesas EK-RZ/A3M can be purchased from https://www.renesas.com/en/products/
 
 ### Software setup
 
-- [Install RZ FSP for your OS](https://github.com/renesas/rz-fsp/releases#release-v4.2.0).
+- [Install RZ FSP v4.2.0 for your OS](https://github.com/renesas/rz-fsp/releases#release-v4.2.0).
   - On **Windows**, download `setup_rzfsp_v4_2_0_e2s_v2026-07.exe`
   - On **Linux**, download `setup_rzfsp_v4_2_0_e2s_v2026-07.run`, make it executable and execute it with:
     ```bash
